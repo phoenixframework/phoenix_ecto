@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.7.1
+
+* Bug fixes
+  * Fix warnings in more recent Elixir versions
+
 ## v4.7.0
 
 * Bug fixes
