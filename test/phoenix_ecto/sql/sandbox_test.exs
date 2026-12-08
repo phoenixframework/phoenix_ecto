@@ -113,6 +113,27 @@ defmodule PhoenixEcto.SQL.SandboxTest do
     assert metadata == Sandbox.decode_metadata(encoded_meta)
   end
 
+  test "decoding metadata validates the shape of each key" do
+    assert Sandbox.decode_metadata(Sandbox.encode_metadata(%{repo: MyRepo, owner: self()})) ==
+             %{repo: MyRepo, owner: self(), trap_exit: false}
+
+    assert Sandbox.decode_metadata(
+             Sandbox.encode_metadata(%{repo: MyRepo, owner: self(), extra: :dropped})
+           ) == %{repo: MyRepo, owner: self(), trap_exit: false}
+
+    # unexpected types for any key are rejected
+    assert Sandbox.decode_metadata(
+             Sandbox.encode_metadata(%{repo: %{__struct__: Foo}, owner: self()})
+           ) == %{}
+
+    assert Sandbox.decode_metadata(Sandbox.encode_metadata(%{repo: MyRepo, owner: "nope"})) ==
+             %{}
+
+    assert Sandbox.decode_metadata(
+             Sandbox.encode_metadata(%{repo: MyRepo, owner: self(), trap_exit: "nope"})
+           ) == %{}
+  end
+
   test "checks out/in connection through sandbox owner at path" do
     # start new sandbox owner
     conn = call_plug_with_checkout(conn(:post, "/sandbox"))
